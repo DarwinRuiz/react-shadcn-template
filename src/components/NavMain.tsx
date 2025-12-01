@@ -1,0 +1,80 @@
+import type { IMenuOption } from '@/interfaces';
+import {
+    Collapsible,
+    CollapsibleContent,
+    CollapsibleTrigger,
+} from '@/shadcn/ui/collapsible';
+import {
+    SidebarGroup,
+    SidebarMenu,
+    SidebarMenuButton,
+    SidebarMenuItem,
+    SidebarMenuSub,
+    SidebarMenuSubButton,
+    SidebarMenuSubItem,
+} from '@/shadcn/ui/sidebar';
+import { ChevronRight } from 'lucide-react';
+import type { FC, JSX } from 'react';
+import { NavLink } from 'react-router-dom';
+
+interface Props {
+    items: IMenuOption[];
+}
+
+export const NavMain: FC<Props> = ({ items }): JSX.Element => {
+    return (
+        <SidebarGroup>
+            <SidebarMenu>
+                {items.map((item) =>
+                    item.collapsible ? (
+                        <Collapsible
+                            key={item.title}
+                            asChild
+                            defaultOpen={item.isActive}
+                            className="group/collapsible"
+                        >
+                            <SidebarMenuItem>
+                                <CollapsibleTrigger asChild>
+                                    <SidebarMenuButton tooltip={item.title}>
+                                        {item.icon && <item.icon />}
+                                        <span>{item.title}</span>
+                                        <ChevronRight className="ml-auto transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90" />
+                                    </SidebarMenuButton>
+                                </CollapsibleTrigger>
+                                <CollapsibleContent>
+                                    <SidebarMenuSub>
+                                        {item.items?.map((subItem) => (
+                                            <SidebarMenuSubItem
+                                                key={subItem.title}
+                                            >
+                                                <SidebarMenuSubButton asChild>
+                                                    <NavLink to={subItem.url}>
+                                                        {subItem.icon && (
+                                                            <subItem.icon />
+                                                        )}
+                                                        <span>
+                                                            {subItem.title}
+                                                        </span>
+                                                    </NavLink>
+                                                </SidebarMenuSubButton>
+                                            </SidebarMenuSubItem>
+                                        ))}
+                                    </SidebarMenuSub>
+                                </CollapsibleContent>
+                            </SidebarMenuItem>
+                        </Collapsible>
+                    ) : (
+                        <SidebarMenuItem key={item.title}>
+                            <SidebarMenuButton asChild tooltip={item.title}>
+                                <NavLink to={item.url}>
+                                    {item.icon && <item.icon />}
+                                    <span>{item.title}</span>
+                                </NavLink>
+                            </SidebarMenuButton>
+                        </SidebarMenuItem>
+                    )
+                )}
+            </SidebarMenu>
+        </SidebarGroup>
+    );
+};
